@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WORLDS: Structured World-State Reasoning for Agentic Robotic Search</title>
+  <meta name="description" content="WORLDS grounds language-guided robotic search in a persistent world-state graph seeded from OpenStreetMap and updated by perception. 51.8% success over all 5,311 CityNav test episodes, and a quadrotor deployment.">
+  <link rel="canonical" href="https://worlds-search.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://worlds-search.github.io/">
+  <meta property="og:title" content="WORLDS: Structured World-State Reasoning for Agentic Robotic Search">
+  <meta property="og:description" content="Parallel Reasoners keep competing interpretations of an instruction alive, gather the observations that separate them on one shared sensing tour, and verify each before a Judge commits. 51.8% success over all 5,311 CityNav test episodes.">
+  <meta property="og:image" content="https://worlds-search.github.io/static/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#127758;</text></svg>">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="static/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#abstract">Abstract</a>
+  <a href="#video">Video</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#quadrotor">Quadrotor</a>
+  <a href="#bibtex">BibTeX</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-2 publication-title">Structured World-State Reasoning for Agentic Robotic Search</h1>
+      <p class="worlds-expansion"><strong>WORLDS</strong>: <strong>W</strong>orld-state <strong>O</strong>bservation and <strong>R</strong>easoning for <strong>L</strong>anguage-guided <strong>D</strong>iscovery and <strong>S</strong>earch</p>
+      <div class="publication-authors">
+        <span class="author-block">Finley R. Holt,</span>
+        <span class="author-block">Luis A. Pabon,</span>
+        <span class="author-block">John Irvin Alora,</span>
+        <span class="author-block">Jonas Frey,</span>
+        <span class="author-block">Marco Pavone</span>
+      </div>
+      <div class="publication-affiliations">
+        <span>Department of Aeronautics and Astronautics, Stanford University</span>
+      </div>
+      <div class="publication-links">
+        <span class="link-block">
+          <a href="https://arxiv.org/pdf/2609.23841" class="external-link button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://arxiv.org/abs/2609.23841" class="external-link button is-normal is-rounded is-dark">
+            <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="#video" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-video"></i></span><span>Video</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://github.com/FinleyHolt/WORLDS" class="external-link button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero" id="teaser">
+  <div class="container is-max-desktop">
+    <figure>
+      <img src="static/images/overview.webp" alt="WORLDS overview. An OpenStreetMap prior seeds a Structured World State graph that runtime perception updates. Parallel Reasoners interpret the instruction, ground it as competing candidates, and ask predicate questions of specific graph objects. One shared sensing tour gathers the views; an Examiner grades each observation; the Reasoners revise their rankings; a Judge selects the target or requests another pass.">
+      <figcaption>
+        Reasoners ground an instruction in a Structured World State (SWS), propose competing
+        candidates and evidence requests, and the drone executes a sensing tour. Perception updates
+        the graph with anything of interest it finds. After the tour, an Examiner evaluates the
+        observations and the Reasoners revise their rankings. A Judge selects the target or requests
+        more evidence.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Abstract</h2>
+    <div class="content has-text-justified">
+      <p>
+        Long-horizon robotic search must resolve natural language against heterogeneous, incomplete,
+        and often ambiguous evidence: textual information, prior maps, and observations arriving over
+        time. The core challenge is to contextualize these streams and decide where to gather evidence
+        before selecting a target. We present WORLDS: World-state Observation and Reasoning for
+        Language-guided Discovery and Search, a framework that grounds reasoning in a persistent graph
+        initialized from geospatial priors and updated by perception. Parallel Reasoners maintain
+        competing candidate interpretations and request evidence to distinguish between them. We
+        collect and process the requested observations with a multimodal Examiner, after which a Judge
+        selects a grounded target or requests another pass. WORLDS achieves 51.8% navigation success
+        across all 5,311 CityNav test episodes, the highest reported success rate, exceeding the
+        previous published best by 15.7 percentage points under an OSM-only, high-resolution
+        orthographic protocol. On 1,000 shared episodes, it achieves 50.0% versus 27.9% for the
+        strongest adapted baseline using the same model, prior, sensing stack, and movement budget.
+        Observation-based verification by the Examiner contributes 5.9 points of this success, and at
+        a reduced reasoning-effort setting WORLDS still exceeds the adapted GeoNav baseline by 18.8
+        points while generating fewer tokens. We also demonstrate WORLDS on a quadrotor, which flies
+        the generated sensing waypoints and grounds three language targets, including a vehicle
+        absent from the map, from its onboard imagery.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="video">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Video</h2>
+    <div class="video-frame">
+      <video controls preload="none" poster="static/images/video_poster.jpg">
+        <source src="static/videos/worlds.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <div class="content has-text-justified">
+      <p class="mission-q">&ldquo;Find my red SUV. It's parked on the top deck of the garage.&rdquo;</p>
+      <p>
+        A person hearing this knows at once that the garage is on the map, the vehicle is not, and the
+        way to find it is to fly to the garage and look. WORLDS is built on three principles that
+        follow from that.
+      </p>
+      <p>
+        <strong>Keep interpretations alive.</strong> An ambiguous instruction admits several
+        groundings. Parallel Reasoners each interpret the instruction, ground it in the graph as
+        competing candidates, and attach yes/no predicate questions to the graph objects that would
+        separate them.
+      </p>
+      <p>
+        <strong>Ask for the view that settles it, once.</strong> Observations cost flight time, so
+        every Reasoner's requests are merged into one shared sensing tour: the minimum-length open path
+        that covers them. At each stop, an open-vocabulary segmenter (SAM&nbsp;3.1) looks for the
+        concepts the Reasoners proposed, and a multimodal Examiner grades each question PASS, FAIL, or
+        UNKNOWN. The Reasoners revise their rankings, and a Judge commits a graph object or requests
+        another pass.
+      </p>
+      <p>
+        <strong>Keep facts apart from judgments.</strong> The Structured World State is a persistent
+        object graph seeded from OpenStreetMap and written at runtime only by perception. Agents read it
+        through retrieval tools and cannot change it, so no single hypothesis biases the evidence the
+        others see. Prior and observed objects are separate nodes, so a target missing from the map
+        enters the graph once it is seen.
+      </p>
+      <p>
+        No weights are trained on the benchmark. Every agent role runs a frozen multimodal model
+        (Inkling-Small-NVFP4).
+      </p>
+    </div>
+
+    <h3 class="title is-4" style="margin-top: 2.5rem;">Evidence overriding the vote leader</h3>
+    <div class="trace">
+      <p><strong>Instruction.</strong> &ldquo;this is a long and high building with a gray gable roof.
+        The long side of this building has the front court ground, and the short side is the back lawn
+        ground.&rdquo;</p>
+      <p><strong>Ground.</strong> Eight Reasoners resolve the two named grounds as anchors and split on
+        the building: candidate A receives four initial votes, candidate B one, and three other objects
+        one each.</p>
+      <p><strong>Ask.</strong> The union of requests names six map objects; shared coverage serves them
+        with three initial stops, and the Judge requests two extensions.</p>
+      <p><strong>Examine.</strong> Candidate A's long-side/short-side relation to the two grounds is
+        contradicted at two stops, and no roof evidence is found. Candidate B's long side is verified
+        adjacent to the front court and a gray roof is observed at runtime; the gable shape remains
+        unresolved.</p>
+      <p><strong>Judge.</strong> With the initial rankings still in its input, the Judge selects
+        candidate B on the observed evidence. Candidate B lies 2.4&nbsp;m from the annotated target;
+        candidate A lies 70.8&nbsp;m away.</p>
+    </div>
+    <p class="caption">One recorded CityNav episode with eight Reasoners, selected after inspecting
+      outcomes.</p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+    <div class="content has-text-justified">
+      <p>
+        CityNav <code>test_unseen</code>, scored on the drone's final pose against the target's
+        20&nbsp;m region within a 200-action budget. WORLDS runs under an OSM-only prior and a
+        high-resolution orthographic observation, which differ from the published baselines' native
+        protocols. The lower block holds the model, prior, observation backend, perception model,
+        executor, budget, and episode IDs fixed and varies only the policy.
+      </p>
+    </div>
+    <table class="table results-table is-narrow">
+      <thead>
+        <tr><th>Method</th><th>Episodes</th><th>SR&nbsp;(%)&nbsp;&uarr;</th><th>OSR&nbsp;(%)&nbsp;&uarr;</th><th>SPL&nbsp;&uarr;</th></tr>
+      </thead>
+      <tbody>
+        <tr class="group-row"><td colspan="5">Published, each method's own inputs and budget</td></tr>
+        <tr><td>GeoNav</td><td></td><td>25.9</td><td>41.6</td><td>0.160</td></tr>
+        <tr><td>CLOSER-VLN</td><td></td><td>32.0</td><td>43.5</td><td>0.213</td></tr>
+        <tr><td>ViSA</td><td></td><td>36.1</td><td>43.4</td><td>0.273</td></tr>
+        <tr class="ours-row"><td><strong>WORLDS</strong></td><td>5,311</td><td><strong>51.8</strong></td><td><strong>68.6</strong></td><td><strong>0.445</strong></td></tr>
+        <tr class="group-row"><td colspan="5">Shared episodes and inputs</td></tr>
+        <tr class="ours-row"><td><strong>WORLDS (control)</strong></td><td>1,000</td><td><strong>50.0</strong></td><td><strong>65.6</strong></td><td><strong>0.427</strong></td></tr>
+        <tr><td>&emsp;No Examiner</td><td>1,000</td><td>44.1</td><td>61.8</td><td>0.385</td></tr>
+        <tr><td>&emsp;One Reasoner (K&nbsp;=&nbsp;1)</td><td>1,000</td><td>46.7</td><td>62.4</td><td>0.411</td></tr>
+        <tr><td>ViSA-inspired (adapted)</td><td>1,000</td><td>27.9</td><td>56.5</td><td>0.212</td></tr>
+        <tr><td>GeoNav (adapted)</td><td>1,000</td><td>27.7</td><td>60.7</td><td>0.163</td></tr>
+      </tbody>
+    </table>
+
+    <figure style="margin-top: 3rem;">
+      <img src="static/images/results.png" alt="Four panels on the shared 1,000 episodes. (a) Success rises from 46.7% at one Reasoner to 49.5, 51.4, and 51.8% at two, four, and eight. (b) The Examiner raises success from 44.1% to 50.0%. (c) The same recorded decisions score 44.0% at 100 actions and 51.9% at 200. (d) WORLDS keeps converting generated tokens into success from 11k to 130k tokens per episode; ViSA-inspired and adapted GeoNav plateau below 30%." loading="lazy">
+      <figcaption>
+        <strong>Ablations, budget sensitivity, and test-time compute.</strong> (a, b) The same 1,000
+        episodes at 200 actions. (c) The same 5,300 replayable episodes, replayed at 100 and 200
+        actions without rerunning any model. (d) Success against generated tokens (including thinking)
+        across each harness's reasoning-effort setting. WORLDS keeps converting tokens into success from
+        11k to 130k tokens per episode; ViSA stops gaining at 20k, and GeoNav gains nothing across a
+        40&times; range.
+      </figcaption>
+    </figure>
+
+    <div class="columns is-vcentered" style="margin-top: 3rem;">
+      <div class="column is-5">
+        <table class="table results-table is-narrow">
+          <thead>
+            <tr><th>K</th><th>Requested map objects</th><th>Sensing stops</th><th>Candidate coverage (%)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>2.28</td><td>1.13</td><td>54.0</td></tr>
+            <tr><td>2</td><td>3.27</td><td>1.20</td><td>61.1</td></tr>
+            <tr><td>4</td><td>4.41</td><td>1.26</td><td>69.2</td></tr>
+            <tr><td>8</td><td>5.65</td><td>1.39</td><td>77.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="column is-7 content has-text-justified">
+        <p>
+          <strong>More Reasoners ask to see more, at little added flight.</strong> Going from one
+          Reasoner to eight requests 2.5&times; as many map objects at 0.26 additional sensing stops,
+          and the fraction of episodes with a ranked candidate inside the target region rises from
+          54.0% to 77.2%. Observation-based verification by the Examiner contributes 5.9 points (149
+          episodes succeed only with it, 90 only without it), and 35.4% of successful commitments
+          select objects added by perception.
+        </p>
+      </div>
+    </div>
+
+    <figure style="margin: 2rem auto 0; max-width: 640px;">
+      <img src="static/images/outcomes.png" alt="Trajectory outcomes at 200 actions over all 5,311 episodes: 68.6% enter the 20 m target region and 51.8% finish there; 16.8% enter and finish outside; 31.4% never enter." loading="lazy">
+      <figcaption>
+        <strong>Trajectory outcomes at 200 actions</strong>, all 5,311 episodes. Of the trajectories
+        that enter the target region and finish outside it, incorrect positional selection accounts for
+        75.8% and movement-budget exhaustion for 5.7%.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="quadrotor">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">On a Quadrotor</h2>
+    <div class="content has-text-justified">
+      <p>
+        A PX4 quadrotor (Raspberry Pi&nbsp;5, IMX290 camera) flew the three sensing waypoints WORLDS
+        compiled from an OSM-seeded map in one 132&nbsp;s sortie, arriving within 2.5, 5.8, and
+        2.6&nbsp;m of the requested locations. An image-datalink failure kept the frames from reaching
+        the agents in flight; processing the recorded images after landing, WORLDS selected the
+        intended target in all three tasks.
+      </p>
+    </div>
+    <figure>
+      <img src="static/images/quadrotor.webp" alt="The recorded flight trajectory over an aerial basemap visits three generated sensing waypoints, with onboard frames of the parking lot, the pool, and the red SUV on the top deck of a parking garage, enlarged in a gold box." loading="lazy">
+      <figcaption>
+        The recorded trajectory visits three generated sensing waypoints (solid: mission; dashed:
+        pilot-initiated return) over a public-domain NAIP basemap shown for orientation. The SUV, absent
+        from the OSM prior, was added by perception and selected by the Judge (gold box).
+      </figcaption>
+    </figure>
+    <div class="columns" style="margin-top: 1.5rem;">
+      <div class="column">
+        <p class="mission-q">Relational grounding</p>
+        <p class="content">An unnamed parking lot, grounded through its relation to a named building
+          nearby: the map supplies the relation, the recorded image the confirmation.</p>
+      </div>
+      <div class="column">
+        <p class="mission-q">Conflicting language</p>
+        <p class="content">A pool, selected from the recorded view although a directional cue in the
+          instruction contradicted it: the best match under inconsistent evidence.</p>
+      </div>
+      <div class="column">
+        <p class="mission-q">Target absent from the prior</p>
+        <p class="content">A red SUV with no counterpart in OSM. Perception segmented it on the parking
+          deck and added it to the graph as a runtime node, and the Judge selected that node.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">BibTeX</h2>
+    <pre class="bibtex"><code>@misc{holt2026worlds,
+  title         = {Structured World-State Reasoning for Agentic Robotic Search},
+  author        = {Holt, Finley R. and Pabon, Luis A. and Alora, John Irvin and Frey, Jonas and Pavone, Marco},
+  year          = {2026},
+  eprint        = {2609.23841},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2609.23841}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container is-max-desktop has-text-centered">
+    <p class="footer-note">
+      Code released under the MIT license at
+      <a href="https://github.com/FinleyHolt/WORLDS">github.com/FinleyHolt/WORLDS</a>.<br>
+      Page design follows the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+      project-page template (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+.publication-title,
+.title {
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+}
+.worlds-expansion {
+  font-family: 'Castoro', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: #4a4a4a;
+}
+.publication-authors {
+  font-size: 1.15rem;
+}
+.publication-affiliations {
+  font-size: 0.95rem;
+  color: #4a4a4a;
+}
+.publication-links {
+  margin-top: 1.25rem;
+}
+.link-block {
+  margin: 0.15rem;
+}
+
+/* video framing: spinner shows until the frame paints over it */
+.video-frame {
+  position: relative;
+  background: #f5f5f5;
+  border-radius: 10px;
+}
+.video-frame::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem 0 0 -1rem;
+  border: 3px solid #dbdbdb;
+  border-top-color: #7a7a7a;
+  border-radius: 50%;
+  animation: vspin 0.9s linear infinite;
+}
+@keyframes vspin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-frame::before { animation: none; }
+}
+.video-frame video {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 1px solid #bbb;
+  border-radius: 10px;
+}
+figure img {
+  border-radius: 6px;
+}
+figcaption,
+.caption {
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  text-align: left;
+  margin-top: 0.6rem;
+}
+
+/* results table */
+.results-table {
+  margin: 0 auto;
+}
+.results-table td, .results-table th {
+  text-align: center;
+  vertical-align: middle;
+}
+.results-table td:first-child, .results-table th:first-child {
+  text-align: left;
+}
+.ours-row {
+  background: #fef9e7;
+}
+.group-row td {
+  font-style: italic;
+  color: #7a7a7a;
+  font-size: 0.85rem;
+}
+
+/* recorded trace */
+.trace {
+  border-left: 3px solid #003049;
+  padding: 0.25rem 0 0.25rem 1rem;
+}
+.trace p { margin-bottom: 0.5rem; }
+
+.mission-q {
+  font-family: 'Castoro', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: #363636;
+}
+
+/* wider reading column on large screens */
+@media (min-width: 1216px) {
+  .container.is-max-desktop { max-width: 1100px; }
+}
+
+/* fixed TOC, shown where the margin beside the 1100px column fits it */
+.toc { display: none; }
+@media (min-width: 1580px) {
+  .toc {
+    display: block;
+    position: fixed;
+    left: 2rem;
+    top: 25%;
+    width: 11rem;
+    font-family: 'Google Sans', 'Noto Sans', sans-serif;
+    font-size: 1.1rem;
+    border-left: 2px solid #dbdbdb;
+    padding-left: 1rem;
+  }
+  .toc a {
+    display: block;
+    padding: 0.35rem 0;
+    color: #4a4a4a;
+  }
+  .toc a:hover { color: #3273dc; }
+}
+
+pre.bibtex {
+  text-align: left;
+  overflow-x: auto;
+}
+.footer-note {
+  font-size: 0.85rem;
+  color: #7a7a7a;
+}
+section.section { padding: 3rem 1.5rem; }
