@@ -104,12 +104,12 @@
         previous published best by 15.7 percentage points under an OSM-only, high-resolution
         orthographic protocol. On 1,000 shared episodes, it achieves 50.0% versus 27.9% for the
         strongest adapted baseline using the same model, prior, sensing stack, and movement budget.
-        Observation-based verification by the Examiner contributes 5.9 points of this success, and at
-        a reduced reasoning-effort setting WORLDS still exceeds the adapted GeoNav baseline by 18.8
+        At a reduced reasoning-effort setting, WORLDS still exceeds the adapted GeoNav baseline by 18.8
         points while generating fewer tokens. We also demonstrate WORLDS on a quadrotor, which flies
         the generated sensing waypoints and grounds three language targets, including a vehicle
         absent from the map, from its onboard imagery.
       </p>
+      <p><em>Abstract of arXiv v1; an updated evaluation with the released code is in progress.</em></p>
     </div>
   </div>
 </section>
@@ -191,7 +191,8 @@
     <div class="content has-text-justified">
       <p>
         CityNav <code>test_unseen</code>, scored on the drone's final pose against the target's
-        20&nbsp;m region within a 200-action budget. WORLDS runs under an OSM-only prior and a
+        20&nbsp;m region within a 200-action budget, as reported in the paper (arXiv v1); an updated
+        evaluation with the released code is in progress. WORLDS runs under an OSM-only prior and a
         high-resolution orthographic observation, which differ from the published baselines' native
         protocols. The lower block holds the model, prior, observation backend, perception model,
         executor, budget, and episode IDs fixed and varies only the policy.
@@ -217,7 +218,7 @@
     </table>
 
     <figure style="margin-top: 3rem;">
-      <img src="static/images/results.png" alt="Four panels on the shared 1,000 episodes. (a) Success rises from 46.7% at one Reasoner to 49.5, 51.4, and 51.8% at two, four, and eight. (b) The Examiner raises success from 44.1% to 50.0%. (c) The same recorded decisions score 44.0% at 100 actions and 51.9% at 200. (d) WORLDS keeps converting generated tokens into success from 11k to 130k tokens per episode; ViSA-inspired and adapted GeoNav plateau below 30%." loading="lazy">
+      <img src="static/images/results.png" alt="Four panels on the shared 1,000 episodes. (a) Success rises from 46.7% at one Reasoner to 49.5, 51.4, and 51.8% at two, four, and eight. (c) The same recorded decisions score 44.0% at 100 actions and 51.9% at 200. (d) WORLDS keeps converting generated tokens into success from 11k to 130k tokens per episode; ViSA-inspired and adapted GeoNav plateau below 30%." loading="lazy">
       <figcaption>
         <strong>Ablations, budget sensitivity, and test-time compute.</strong> (a, b) The same 1,000
         episodes at 200 actions. (c) The same 5,300 replayable episodes, replayed at 100 and 200
@@ -247,9 +248,7 @@
           <strong>More Reasoners ask to see more, at little added flight.</strong> Going from one
           Reasoner to eight requests 2.5&times; as many map objects at 0.26 additional sensing stops,
           and the fraction of episodes with a ranked candidate inside the target region rises from
-          54.0% to 77.2%. Observation-based verification by the Examiner contributes 5.9 points (149
-          episodes succeed only with it, 90 only without it), and 35.4% of successful commitments
-          select objects added by perception.
+          54.0% to 77.2%, and 35.4% of successful commitments select objects added by perception.
         </p>
       </div>
     </div>
