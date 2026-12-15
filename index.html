@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WORLDS: Structured World-State Reasoning for Agentic Robotic Search</title>
-  <meta name="description" content="WORLDS grounds language-guided robotic search in a persistent world-state graph seeded from OpenStreetMap and updated by perception. 51.8% success over all 5,311 CityNav test episodes, and a quadrotor deployment.">
+  <meta name="description" content="WORLDS grounds language-guided robotic search in a persistent world-state graph seeded from OpenStreetMap and updated by perception. 67.4% success over all 5,311 CityNav test episodes, and a quadrotor deployment.">
   <link rel="canonical" href="https://worlds-search.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://worlds-search.github.io/">
   <meta property="og:title" content="WORLDS: Structured World-State Reasoning for Agentic Robotic Search">
-  <meta property="og:description" content="Parallel Reasoners keep competing interpretations of an instruction alive, gather the observations that separate them on one shared sensing tour, and verify each before a Judge commits. 51.8% success over all 5,311 CityNav test episodes.">
+  <meta property="og:description" content="Parallel Reasoners keep competing interpretations of an instruction alive, gather the observations that separate them on one shared sensing tour, and verify each before a Judge commits. 67.4% success over all 5,311 CityNav test episodes.">
   <meta property="og:image" content="https://worlds-search.github.io/static/images/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#127758;</text></svg>">
@@ -78,7 +78,7 @@
       <figcaption>
         Reasoners ground an instruction in a Structured World State (SWS), propose competing
         candidates and evidence requests, and the drone executes a sensing tour. Perception updates
-        the graph with anything of interest it finds. After the tour, an Examiner evaluates the
+        the graph with anything of interest it finds. At each stop, an Examiner grades the
         observations and the Reasoners revise their rankings. A Judge selects the target or requests
         more evidence.
       </figcaption>
@@ -99,17 +99,19 @@
         initialized from geospatial priors and updated by perception. Parallel Reasoners maintain
         competing candidate interpretations and request evidence to distinguish between them. We
         collect and process the requested observations with a multimodal Examiner, after which a Judge
-        selects a grounded target or requests another pass. WORLDS achieves 51.8% navigation success
-        across all 5,311 CityNav test episodes, the highest reported success rate, exceeding the
-        previous published best by 15.7 percentage points under an OSM-only, high-resolution
-        orthographic protocol. On 1,000 shared episodes, it achieves 50.0% versus 27.9% for the
-        strongest adapted baseline using the same model, prior, sensing stack, and movement budget.
-        At a reduced reasoning-effort setting, WORLDS still exceeds the adapted GeoNav baseline by 18.8
-        points while generating fewer tokens. We also demonstrate WORLDS on a quadrotor, which flies
-        the generated sensing waypoints and grounds three language targets, including a vehicle
-        absent from the map, from its onboard imagery.
+        selects a grounded target or requests another pass. With Qwen 3.8 Flash Next, WORLDS
+        achieves 67.4% navigation success across all 5,311 CityNav test episodes, the highest reported
+        success rate, exceeding the best published result by 29.6 percentage points under an OSM-only,
+        high-resolution orthographic protocol; with Inkling-Small, the model used in the flight
+        experiment, it achieves 57.4%. On 1,000 shared episodes with Qwen, WORLDS achieves 67.7% versus
+        37.6% for the stronger adapted baseline using the same model, prior, sensing stack, and movement
+        budget. Across three vision-language models (VLMs), the Examiner's verification adds a
+        significant 3.0 points with the strongest and is neutral with the others, and with each model,
+        every WORLDS effort setting outscores every baseline setting. A quadrotor autonomously flew the
+        sensing waypoints WORLDS generated for three instructions, and WORLDS confirmed all three
+        targets in its recorded imagery, including a vehicle absent from the map.
       </p>
-      <p><em>Abstract of arXiv v1; an updated evaluation with the released code is in progress.</em></p>
+      <p><em>Abstract of arXiv v2.</em></p>
     </div>
   </div>
 </section>
@@ -122,6 +124,8 @@
         <source src="static/videos/worlds.mp4" type="video/mp4">
       </video>
     </div>
+    <p class="caption">The results shown in the video are those of arXiv v1; the tables and figures on
+      this page are from arXiv v2.</p>
   </div>
 </section>
 
@@ -157,8 +161,8 @@
         enters the graph once it is seen.
       </p>
       <p>
-        No weights are trained on the benchmark. Every agent role runs a frozen multimodal model
-        (Inkling-Small-NVFP4).
+        No weights are trained on the benchmark. Every agent role runs one frozen vision-language model:
+        Qwen 3.8 Flash Next, Inkling-Small, or Gemma 4 26B-A4B.
       </p>
     </div>
 
@@ -180,8 +184,8 @@
         candidate B on the observed evidence. Candidate B lies 2.4&nbsp;m from the annotated target;
         candidate A lies 70.8&nbsp;m away.</p>
     </div>
-    <p class="caption">One recorded CityNav episode with eight Reasoners, selected after inspecting
-      outcomes.</p>
+    <p class="caption">One recorded CityNav episode with eight Reasoners, from our September 2026 runs,
+      which predate the runs behind the reported results; selected after inspecting outcomes.</p>
   </div>
 </section>
 
@@ -191,8 +195,7 @@
     <div class="content has-text-justified">
       <p>
         CityNav <code>test_unseen</code>, scored on the drone's final pose against the target's
-        20&nbsp;m region within a 200-action budget, as reported in the paper (arXiv v1); an updated
-        evaluation with the released code is in progress. WORLDS runs under an OSM-only prior and a
+        20&nbsp;m region within a 200-action budget, as reported in the paper (arXiv v2). WORLDS runs under an OSM-only prior and a
         high-resolution orthographic observation, which differ from the published baselines' native
         protocols. The lower block holds the model, prior, observation backend, perception model,
         executor, budget, and episode IDs fixed and varies only the policy.
@@ -206,26 +209,29 @@
         <tr class="group-row"><td colspan="5">Published, each method's own inputs and budget</td></tr>
         <tr><td>GeoNav</td><td></td><td>25.9</td><td>41.6</td><td>0.160</td></tr>
         <tr><td>CLOSER-VLN</td><td></td><td>32.0</td><td>43.5</td><td>0.213</td></tr>
+        <tr><td>SBFNav</td><td></td><td>32.3</td><td>46.0</td><td>0.304</td></tr>
         <tr><td>ViSA</td><td></td><td>36.1</td><td>43.4</td><td>0.273</td></tr>
-        <tr class="ours-row"><td><strong>WORLDS</strong></td><td>5,311</td><td><strong>51.8</strong></td><td><strong>68.6</strong></td><td><strong>0.445</strong></td></tr>
-        <tr class="group-row"><td colspan="5">Shared episodes and inputs</td></tr>
-        <tr class="ours-row"><td><strong>WORLDS (control)</strong></td><td>1,000</td><td><strong>50.0</strong></td><td><strong>65.6</strong></td><td><strong>0.427</strong></td></tr>
-        <tr><td>&emsp;No Examiner</td><td>1,000</td><td>44.1</td><td>61.8</td><td>0.385</td></tr>
-        <tr><td>&emsp;One Reasoner (K&nbsp;=&nbsp;1)</td><td>1,000</td><td>46.7</td><td>62.4</td><td>0.411</td></tr>
-        <tr><td>ViSA-inspired (adapted)</td><td>1,000</td><td>27.9</td><td>56.5</td><td>0.212</td></tr>
-        <tr><td>GeoNav (adapted)</td><td>1,000</td><td>27.7</td><td>60.7</td><td>0.163</td></tr>
+        <tr><td>GeoReasoner</td><td></td><td>37.8</td><td>59.6</td><td>0.279</td></tr>
+        <tr class="ours-row"><td><strong>WORLDS (Qwen)</strong></td><td>5,311</td><td><strong>67.4</strong></td><td><strong>79.2</strong></td><td><strong>0.559</strong></td></tr>
+        <tr class="ours-row"><td><strong>WORLDS (Inkling)</strong></td><td>5,311</td><td>57.4</td><td>72.8</td><td>0.481</td></tr>
+        <tr class="ours-row"><td><strong>WORLDS (Gemma)</strong></td><td>5,311</td><td>47.6</td><td>66.7</td><td>0.396</td></tr>
+        <tr class="group-row"><td colspan="5">Shared episodes and inputs, Qwen</td></tr>
+        <tr class="ours-row"><td><strong>WORLDS (control)</strong></td><td>1,000</td><td><strong>67.7</strong></td><td><strong>79.3</strong></td><td><strong>0.555</strong></td></tr>
+        <tr><td>&emsp;No Examiner</td><td>1,000</td><td>64.7</td><td>76.2</td><td>0.538</td></tr>
+        <tr><td>&emsp;One Reasoner (K&nbsp;=&nbsp;1)</td><td>1,000</td><td>58.9</td><td>68.4</td><td>0.501</td></tr>
+        <tr><td>ViSA-inspired (adapted)</td><td>1,000</td><td>37.6</td><td>60.8</td><td>0.286</td></tr>
+        <tr><td>GeoNav (adapted)</td><td>1,000</td><td>28.1</td><td>66.2</td><td>0.174</td></tr>
       </tbody>
     </table>
 
     <figure style="margin-top: 3rem;">
-      <img src="static/images/results.png" alt="Four panels on the shared 1,000 episodes. (a) Success rises from 46.7% at one Reasoner to 49.5, 51.4, and 51.8% at two, four, and eight. (c) The same recorded decisions score 44.0% at 100 actions and 51.9% at 200. (d) WORLDS keeps converting generated tokens into success from 11k to 130k tokens per episode; ViSA-inspired and adapted GeoNav plateau below 30%." loading="lazy">
+      <img src="static/images/results.png" alt="Four panels, for Gemma, Inkling, and Qwen. (a) Success at one, two, four, and eight Reasoners on the shared 1,000 episodes: 58.9, 66.0, 66.8, and 69.4% with Qwen; 55.2, 59.7, 58.0, and 58.2% with Inkling; 45.4, 45.4, 48.0, and 47.1% with Gemma. (b) With and without the Examiner: 67.7 and 64.7% with Qwen, 57.3 and 58.7% with Inkling, 45.7 and 44.6% with Gemma. (c) On all 5,311 episodes, 100 and 200 actions: 64.1 and 67.4% with Qwen, 54.7 and 57.4% with Inkling, 45.2 and 47.6% with Gemma. (d) Success against generated tokens per episode: with each model, every WORLDS setting exceeds every baseline setting." loading="lazy">
       <figcaption>
         <strong>Ablations, budget sensitivity, and test-time compute.</strong> (a, b) The same 1,000
-        episodes at 200 actions. (c) The same 5,300 replayable episodes, replayed at 100 and 200
-        actions without rerunning any model. (d) Success against generated tokens (including thinking)
-        across each harness's reasoning-effort setting. WORLDS keeps converting tokens into success from
-        11k to 130k tokens per episode; ViSA stops gaining at 20k, and GeoNav gains nothing across a
-        40&times; range.
+        episodes at 200 actions, for each model. (c) All 5,311 episodes per model, each run's recorded
+        tours re-flown at 100 actions without rerunning any model. (d) Success against generated tokens
+        (including thinking) across each harness's reasoning-effort settings. With each model, every
+        WORLDS setting exceeds every baseline setting.
       </figcaption>
     </figure>
 
@@ -236,29 +242,28 @@
             <tr><th>K</th><th>Requested map objects</th><th>Sensing stops</th><th>Candidate coverage (%)</th></tr>
           </thead>
           <tbody>
-            <tr><td>1</td><td>2.28</td><td>1.13</td><td>54.0</td></tr>
-            <tr><td>2</td><td>3.27</td><td>1.20</td><td>61.1</td></tr>
-            <tr><td>4</td><td>4.41</td><td>1.26</td><td>69.2</td></tr>
-            <tr><td>8</td><td>5.65</td><td>1.39</td><td>77.2</td></tr>
+            <tr><td>1</td><td>3.66</td><td>1.20</td><td>71.6</td></tr>
+            <tr><td>8</td><td>7.33</td><td>1.52</td><td>87.2</td></tr>
           </tbody>
         </table>
       </div>
       <div class="column is-7 content has-text-justified">
         <p>
-          <strong>More Reasoners ask to see more, at little added flight.</strong> Going from one
-          Reasoner to eight requests 2.5&times; as many map objects at 0.26 additional sensing stops,
+          <strong>More Reasoners ask to see more, at little added flight.</strong> With Inkling, going from
+          one Reasoner to eight requests 2.0&times; as many map objects at 0.32 additional sensing stops,
           and the fraction of episodes with a ranked candidate inside the target region rises from
-          54.0% to 77.2%, and 35.4% of successful commitments select objects added by perception.
+          71.6% to 87.2%. Objects added by perception account for 39.8% of successful episodes.
         </p>
       </div>
     </div>
 
     <figure style="margin: 2rem auto 0; max-width: 640px;">
-      <img src="static/images/outcomes.png" alt="Trajectory outcomes at 200 actions over all 5,311 episodes: 68.6% enter the 20 m target region and 51.8% finish there; 16.8% enter and finish outside; 31.4% never enter." loading="lazy">
+      <img src="static/images/outcomes.png" alt="Trajectory outcomes at 200 actions over all 5,311 episodes with Inkling-Small: 72.8% enter the 20 m target region and 57.4% finish there; 15.5% enter and finish outside; 27.2% never enter." loading="lazy">
       <figcaption>
-        <strong>Trajectory outcomes at 200 actions</strong>, all 5,311 episodes. Of the trajectories
-        that enter the target region and finish outside it, incorrect positional selection accounts for
-        75.8% and movement-budget exhaustion for 5.7%.
+        <strong>Trajectory outcomes at 200 actions</strong>, all 5,311 episodes with
+        Inkling-Small. 72.8% of trajectories enter the target region and 57.4% finish there. In 23.0% of
+        episodes the last Judge pass ranked a candidate inside the region and the Judge committed
+        elsewhere; in 16.2% no retained Reasoner ranked one before flight.
       </figcaption>
     </figure>
   </div>
