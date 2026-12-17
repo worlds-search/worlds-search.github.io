@@ -138,3 +138,22 @@ pre.bibtex {
   color: #7a7a7a;
 }
 section.section { padding: 3rem 1.5rem; }
+
+/* dark mode follows the visitor's system setting; figures keep their white backgrounds */
+@media (prefers-color-scheme: dark) {
+  html, body, .hero, .footer { background: #14161a; color: #d0d4da; }
+  .title, .content h1, .content h2, .content h3, .content h4, strong, .table th, .table thead th, .table thead td { color: #eef0f3; }
+  .worlds-expansion, .publication-affiliations, figcaption, .caption, .toc a, .mission-q { color: #b4bac3; }
+  .group-row td, .footer-note { color: #8c939d; }
+  a, .toc a:hover { color: #7fb0ff; }
+  .button.is-dark { background: #e8eaed; color: #14161a; }
+  .button.is-dark:hover { background: #fff; color: #14161a; }
+  .table { background: transparent; color: #d0d4da; }
+  .table td, .table th { border-color: #343840; }
+  .ours-row { background: #3a3220; }
+  .content pre, pre, code { background: #1f2228; color: #d0d4da; }
+  .video-frame { background: #1f2228; }
+  .video-frame video { border-color: #343840; }
+  .trace { border-left-color: #7fb0ff; }
+  .toc { border-left-color: #343840; }
+}
